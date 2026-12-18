@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Casa con uvas y copa de vino">
+  <defs>
+    <radialGradient id="fondo" cx="38%" cy="28%" r="85%">
+      <stop offset="0" stop-color="#a8155f"/><stop offset=".65" stop-color="#7d0a49"/><stop offset="1" stop-color="#5a0834"/>
+    </radialGradient>
+    <radialGradient id="uva" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1d9e5"/>
+    </radialGradient>
+    <linearGradient id="vino" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a51b40"/><stop offset="1" stop-color="#650a26"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="100" cy="100" r="92" fill="url(#fondo)"/>
+  <circle cx="100" cy="100" r="86" fill="none" stroke="#e9d6a9" stroke-width=".9" opacity=".85"/>
+
+  <rect x="52" y="46" width="20" height="44" fill="#fff"/>
+  <path d="M100 34 L156 88 H147 V152 H53 V88 H44 Z" fill="#fff"/>
+
+  <g transform="translate(-12 6) rotate(40 98 105)">
+    <g fill="url(#uva)" stroke="#8b0a50" stroke-width="1.3">
+      <circle cx="84" cy="88" r="7"/><circle cx="98" cy="88" r="7"/><circle cx="112" cy="88" r="7"/>
+      <circle cx="77" cy="101" r="7"/><circle cx="91" cy="101" r="7"/><circle cx="105" cy="101" r="7"/><circle cx="119" cy="101" r="7"/>
+      <circle cx="84" cy="114" r="7"/><circle cx="98" cy="114" r="7"/><circle cx="112" cy="114" r="7"/>
+      <circle cx="91" cy="127" r="7"/><circle cx="105" cy="127" r="7"/><circle cx="98" cy="139" r="7"/>
+    </g>
+    <path d="M95.5 84 L100.5 84 C100.5 78 102 73 104 69 L99.5 67.5 C98 72 96 77 95.5 84 Z" fill="#8b0a50"/>
+    <g fill="none" stroke="#8b0a50" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M101 70 C104 56 118 54 126 60 C128 70 118 76 109 72 C106 71 103 71 101 70 Z" fill="#fff" stroke-width="1.3"/>
+      <path d="M103 69 C110 66 118 63 124 61.5" stroke-width=".8"/>
+      <path d="M111 65.5 L113 59.5 M116 63.5 L121 68" stroke-width=".7"/>
+      <path d="M126 60 C134 62 138 70 133 76 C130 80 125 78 126 74" stroke-width="1.2"/>
+    </g>
+  </g>
+
+  <path d="M123 112 H157 C158 134 150 144 140 144 C130 144 122 134 123 112 Z" fill="url(#vino)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M127.5 117 C127.5 126 130 133 134 137.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
+  <rect x="138.8" y="144" width="2.4" height="21" fill="#fff"/>
+  <ellipse cx="140" cy="166" rx="13" ry="2.6" fill="#fff"/>
+</svg>
