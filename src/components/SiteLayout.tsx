@@ -4,11 +4,21 @@ import { IDIOMAS, useIdioma, type Idioma } from "@/hooks/idioma-context";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/use-auth";
+import { esAdministradorMunicipal, useAuth } from "@/hooks/use-auth";
 import { useEffect, useState, type ReactNode } from "react";
+import { EncuestaModal } from "@/components/EncuestaModal";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-const LINK = "whitespace-nowrap rounded-full px-2 py-1.5 font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground";
+const LINK =
+  "whitespace-nowrap rounded-full px-1.5 py-1.5 text-xs font-medium text-white/85 transition hover:bg-white/15 hover:text-white";
 const ACTIVO = "bg-primary text-primary-foreground shadow-sm";
+const ENCUESTA_RETRASO_MS = 3 * 60 * 1000;
 
 function Cuenta() {
   const { session, esMunicipalidad, cargando } = useAuth();
@@ -16,7 +26,17 @@ function Cuenta() {
   const navigate = useNavigate();
   const { t } = useIdioma();
   if (cargando) return null;
-  if (!session) return <Link to="/auth" className="flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium hover:bg-secondary"><User className="size-4" />{t("nav.ingresar")}</Link>;
+  if (!session)
+    return (
+      <Link
+        to="/auth"
+        className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white shadow-sm backdrop-blur transition hover:bg-white/20"
+      >
+        <User className="size-4" />
+        {t("nav.ingresar")}
+      </Link>
+    );
+  const puedeAdministrar = esMunicipalidad || esAdministradorMunicipal(session.user);
   async function salir() {
     await qc.cancelQueries();
     qc.clear();
@@ -25,9 +45,28 @@ function Cuenta() {
   }
   return (
     <div className="flex shrink-0 items-center gap-1 text-sm">
-      {esMunicipalidad && <Link to="/estadisticas" className={LINK}>{t("nav.estadisticas")}</Link>}
-      {session.user.app_metadata["role"] === "moderador" && <Link to="/moderacion" className={LINK}>{t("nav.moderacion")}</Link>}
-      <button onClick={salir} className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 font-medium hover:bg-secondary" title={session.user.email}><LogOut className="size-4" />{t("nav.salir")}</button>
+      {puedeAdministrar && (
+        <Link
+          to="/admin"
+          className="flex shrink-0 items-center gap-1.5 rounded-full border border-amber-200/35 bg-gradient-to-r from-[#54152a] to-[#79263b] px-3 py-2 text-xs font-semibold text-white shadow-md shadow-black/15 transition hover:-translate-y-0.5 hover:border-amber-100/60 hover:from-[#642039] hover:to-[#8d3045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/70"
+        >
+          <span aria-hidden="true">🛡️</span>
+          {t("nav.admin")}
+        </Link>
+      )}
+      {session.user.app_metadata["role"] === "moderador" && (
+        <Link to="/moderacion" className={LINK}>
+          {t("nav.moderacion")}
+        </Link>
+      )}
+      <button
+        onClick={salir}
+        className="flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2 font-semibold text-white shadow-sm backdrop-blur transition hover:bg-white/20"
+        title={session.user.email}
+      >
+        <LogOut className="size-4" />
+        {t("nav.salir")}
+      </button>
     </div>
   );
 }
@@ -35,75 +74,130 @@ function Cuenta() {
 function SelectorIdioma() {
   const { idioma, setIdioma, t } = useIdioma();
   return (
-    <label className="flex shrink-0 items-center gap-1 rounded-full border border-border px-1.5 py-1 text-xs">
-      <Globe className="size-3 shrink-0 text-muted-foreground" />
-      <span className="sr-only">{t("nav.idioma")}</span>
-      <select value={idioma} onChange={(e) => setIdioma(e.target.value as Idioma)} aria-label={t("nav.idioma")} className="w-24 min-w-0 cursor-pointer bg-transparent font-medium outline-hidden">
-        {IDIOMAS.map((i) => <option key={i.code} value={i.code}>{i.flag} {i.label}</option>)}
-      </select>
-    </label>
+    <Select value={idioma} onValueChange={(value) => setIdioma(value as Idioma)}>
+      <SelectTrigger
+        aria-label={t("nav.idioma")}
+        className="h-9 w-[150px] shrink-0 rounded-full border-white/25 bg-white/10 px-3 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-white/20"
+      >
+        <Globe className="size-4 shrink-0 text-primary" />
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent
+        align="end"
+        className="min-w-[150px] rounded-xl border-white/20 bg-slate-950/80 p-1 text-white shadow-2xl backdrop-blur-xl"
+      >
+        {IDIOMAS.map((idiomaDisponible) => (
+          <SelectItem
+            key={idiomaDisponible.code}
+            value={idiomaDisponible.code}
+            className="rounded-lg py-1.5 pr-7 text-xs text-white/90 focus:bg-white/15 focus:text-white data-[state=checked]:bg-white/10"
+          >
+            <span className="mr-2">{idiomaDisponible.flag}</span>
+            {idiomaDisponible.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
 export function SiteHeader() {
   const { t } = useIdioma();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const [seccionActiva, setSeccionActiva] = useState<"inicio" | "conversor" | null>(null);
+  const { session, cargando } = useAuth();
+  const [encuestaAbierta, setEncuestaAbierta] = useState(false);
 
   useEffect(() => {
-    const sincronizarSeccion = () => {
-      setSeccionActiva(window.location.hash === "#conversor" ? "conversor" : window.location.pathname === "/" ? "inicio" : null);
-    };
-    sincronizarSeccion();
-    window.addEventListener("hashchange", sincronizarSeccion);
-    window.addEventListener("popstate", sincronizarSeccion);
-    return () => {
-      window.removeEventListener("hashchange", sincronizarSeccion);
-      window.removeEventListener("popstate", sincronizarSeccion);
-    };
-  }, []);
+    setEncuestaAbierta(false);
+    if (cargando) return;
 
-  useEffect(() => {
-    if (window.location.hash !== "#conversor") return;
-    const ir = () => document.getElementById("conversor")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    const temporizador = window.setTimeout(ir, 120);
-    window.addEventListener("load", ir);
-    return () => {
-      window.clearTimeout(temporizador);
-      window.removeEventListener("load", ir);
-    };
-  }, []);
+    const claveEncuesta = `encuesta-resuelta:${session?.user.id ?? "visitante"}`;
+    try {
+      if (window.localStorage.getItem(claveEncuesta) === "true") return;
+    } catch (error) {
+      console.error("No se pudo consultar el estado de la encuesta", error);
+    }
 
-  function abrirInicio() {
-    setSeccionActiva("inicio");
-    window.history.replaceState({}, "", "/");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const temporizador = window.setTimeout(() => setEncuestaAbierta(true), ENCUESTA_RETRASO_MS);
+    return () => window.clearTimeout(temporizador);
+  }, [cargando, session?.user.id]);
+
+  function finalizarEncuesta() {
+    const claveEncuesta = `encuesta-resuelta:${session?.user.id ?? "visitante"}`;
+    try {
+      window.localStorage.setItem(claveEncuesta, "true");
+    } catch (error) {
+      console.error("No se pudo guardar el estado de la encuesta", error);
+    }
+    setEncuestaAbierta(false);
   }
 
-  function abrirConversor() {
-    setSeccionActiva("conversor");
-    window.history.replaceState({}, "", "/#conversor");
-    window.setTimeout(() => document.getElementById("conversor")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-  }
   return (
-    <header className="sticky top-0 z-[1000] border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
-          <Link to="/" className="flex shrink-0 items-center gap-2">
-            <img src="/logo-casablanca.svg?v=1" alt="" className="size-11 shrink-0 object-contain" />
-            <span className="whitespace-nowrap font-display text-lg font-semibold lg:text-xl">Rutas <span className="text-primary">Casa Blanca</span></span>
-          </Link>
-        <div className="flex w-full min-w-0 flex-wrap items-center gap-1 sm:w-auto sm:flex-1 sm:justify-end">
-        <SelectorIdioma />
-        <nav className="flex flex-wrap items-center gap-0 text-sm">
-          <button type="button" onClick={abrirInicio} className={LINK + (seccionActiva === "inicio" ? " " + ACTIVO : "")} aria-current={seccionActiva === "inicio" ? "page" : undefined}>{t("nav.inicio")}</button>
-          <Link to="/mapa" activeOptions={{ exact: true }} onClick={() => setSeccionActiva(null)} className={LINK + (pathname === "/mapa" ? " " + ACTIVO : "")} aria-current={pathname === "/mapa" ? "page" : undefined}>{t("nav.mapa")}</Link>
-          <Link to="/traducir" activeOptions={{ exact: true }} onClick={() => setSeccionActiva(null)} className={LINK + (pathname === "/traducir" ? " " + ACTIVO : "")} aria-current={pathname === "/traducir" ? "page" : undefined}>{t("nav.traducir")}</Link>
-          <button type="button" onClick={abrirConversor} className={LINK + (seccionActiva === "conversor" ? " " + ACTIVO : "")} aria-current={seccionActiva === "conversor" ? "page" : undefined}>{t("nav.conversor")}</button>
-          <Link to="/pymes" activeOptions={{ exact: true }} onClick={() => setSeccionActiva(null)} className={LINK + (pathname === "/pymes" ? " " + ACTIVO : "")} aria-current={pathname === "/pymes" ? "page" : undefined}>{t("nav.emprende")}</Link>
-        </nav>
-        <Cuenta />
+    <header className="sticky top-0 z-[1000] border-b border-white/15 bg-slate-950/45 text-white shadow-sm backdrop-blur-lg">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 xl:flex-nowrap">
+        <Link
+          to="/"
+          className="flex min-w-0 shrink-0 items-center gap-2 rounded-2xl px-1 py-1.5 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        >
+          <span className="flex h-11 w-9 shrink-0 items-center justify-center sm:h-14 sm:w-12 md:h-16 md:w-14">
+            <img src="/escudo-rutas-hd.png" alt="" className="h-full w-full object-contain drop-shadow-md" />
+          </span>
+          <span className="whitespace-nowrap font-display text-base font-semibold tracking-tight text-white drop-shadow-sm sm:text-2xl md:text-3xl">
+            Rutas <span className="text-[#c55260] drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">Casa Blanca</span>
+          </span>
+        </Link>
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-1 xl:w-auto xl:flex-1 xl:flex-nowrap">
+          <SelectorIdioma />
+          <nav className="flex min-w-0 flex-wrap items-center gap-0 text-xs xl:flex-nowrap">
+            <Link
+              to="/"
+              activeOptions={{ exact: true }}
+              className={LINK + (pathname === "/" ? " " + ACTIVO : "")}
+              aria-current={pathname === "/" ? "page" : undefined}
+            >
+              {t("nav.inicio")}
+            </Link>
+            <Link
+              to="/mapa"
+              activeOptions={{ exact: true }}
+              className={LINK + (pathname === "/mapa" ? " " + ACTIVO : "")}
+              aria-current={pathname === "/mapa" ? "page" : undefined}
+            >
+              {t("nav.mapa")}
+            </Link>
+            <Link
+              to="/traducir"
+              activeOptions={{ exact: true }}
+              className={LINK + (pathname === "/traducir" ? " " + ACTIVO : "")}
+              aria-current={pathname === "/traducir" ? "page" : undefined}
+            >
+              {t("nav.traducir")}
+            </Link>
+            <Link
+              to="/conversor"
+              activeOptions={{ exact: true }}
+              className={LINK + (pathname === "/conversor" ? " " + ACTIVO : "")}
+              aria-current={pathname === "/conversor" ? "page" : undefined}
+            >
+              {t("nav.conversor")}
+            </Link>
+            <Link
+              to="/pymes"
+              activeOptions={{ exact: true }}
+              className={LINK + (pathname === "/pymes" ? " " + ACTIVO : "")}
+              aria-current={pathname === "/pymes" ? "page" : undefined}
+            >
+              {t("nav.emprende")}
+            </Link>
+          </nav>
+          <Cuenta />
         </div>
       </div>
+      <EncuestaModal
+        isOpen={encuestaAbierta}
+        onComplete={finalizarEncuesta}
+        onReject={finalizarEncuesta}
+      />
     </header>
   );
 }
@@ -111,9 +205,12 @@ export function SiteHeader() {
 export function SiteFooter() {
   const { t } = useIdioma();
   return (
-    <footer className="mt-24 bg-foreground text-background">
+    <footer className="mt-24 border-t border-border/45 bg-background/20 text-foreground backdrop-blur-lg">
       <div className="mx-auto grid max-w-7xl gap-6 px-5 py-12 md:grid-cols-3">
-        <div><p className="font-display text-2xl">Rutas Casa Blanca</p><p className="mt-2 text-sm opacity-70">{t("footer.texto")}</p></div>
+        <div>
+          <p className="font-display text-2xl">Rutas Casa Blanca</p>
+          <p className="mt-2 text-sm opacity-70">{t("footer.texto")}</p>
+        </div>
         <p className="text-sm opacity-70">{t("footer.aviso")}</p>
         <p className="text-sm opacity-70">Mapas © OpenStreetMap contributors</p>
       </div>
@@ -121,15 +218,22 @@ export function SiteFooter() {
   );
 }
 
-export function PageHero({ eyebrow, title, text, image }: { eyebrow: string; title: string; text: string; image: string }) {
+export function PageHero({
+  eyebrow,
+  title,
+  text,
+}: {
+  eyebrow: string;
+  title: string;
+  text: string;
+}) {
   return (
     <section className="relative isolate overflow-hidden">
-      <img src={image} alt="" className="absolute inset-0 -z-10 size-full object-cover" fetchPriority="high" />
       <div className="absolute inset-0 -z-10 bg-hero-overlay" />
-      <div className="mx-auto max-w-7xl px-5 py-20 text-white md:py-28">
+      <div className="mx-auto max-w-7xl px-5 py-14 text-white sm:py-20 md:py-28">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">{eyebrow}</p>
-        <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold md:text-6xl">{title}</h1>
-        <p className="mt-4 max-w-xl text-lg text-white/85">{text}</p>
+      <h1 className="mt-3 max-w-3xl font-display text-3xl font-semibold sm:text-4xl md:text-6xl">{title}</h1>
+      <p className="mt-4 max-w-xl text-base text-white/85 sm:text-lg">{text}</p>
       </div>
     </section>
   );

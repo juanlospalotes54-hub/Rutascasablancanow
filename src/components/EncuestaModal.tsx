@@ -11,19 +11,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExtendido } from "@/integrations/supabase/tablas-panel";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ClipboardList, Send } from "lucide-react";
 
 interface EncuestaModalProps {
   isOpen: boolean;
-  onClose: () => void;
   onComplete: () => void;
   onReject: () => void;
 }
 
-export function EncuestaModal({ isOpen, onClose, onComplete, onReject }: EncuestaModalProps) {
+export function EncuestaModal({ isOpen, onComplete, onReject }: EncuestaModalProps) {
   const queryClient = useQueryClient();
   const [satisfaccion, setSatisfaccion] = useState("5");
   const [cantidadVisitantes, setCantidadVisitantes] = useState("1");
@@ -37,25 +36,61 @@ export function EncuestaModal({ isOpen, onClose, onComplete, onReject }: Encuest
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const satisfaccionNumero = Number(satisfaccion);
+    const visitantesNumero = Number(cantidadVisitantes);
+    if (!Number.isInteger(satisfaccionNumero) || satisfaccionNumero < 1 || satisfaccionNumero > 7) {
+      toast.error("La satisfacción debe estar entre 1 y 7.");
+      return;
+    }
+    if (!Number.isInteger(visitantesNumero) || visitantesNumero < 1 || visitantesNumero > 30) {
+      toast.error("La cantidad de visitantes debe estar entre 1 y 30.");
+      return;
+    }
     setEnviando(true);
     try {
-      const { error } = await supabase.from("encuestas" as never).insert({
-        satisfaccion: parseInt(satisfaccion, 10),
-        cantidad_visitantes: parseInt(cantidadVisitantes, 10),
+      const respuesta = {
+        satisfaccion: satisfaccionNumero,
+        cantidad_visitantes: visitantesNumero,
         motivo,
         rango_edad: rangoEdad,
         nacionalidad,
         comentario: comentario.trim() || null,
         nombre: nombre.trim() || null,
         email: email.trim() || null,
-      } as never);
-
+      };
+      const { data: insertada, error } = await supabaseExtendido
+        .from("encuestas")
+        .insert(respuesta)
+        .select("id")
+        .single();
       if (error) throw error;
+      if (!insertada) throw new Error("Supabase no devolvió el identificador de la encuesta.");
+      const { data: verificada, error: errorVerificacion } = await supabaseExtendido
+        .from("encuestas")
+        .select(
+          "id, satisfaccion, cantidad_visitantes, motivo, rango_edad, nacionalidad, comentario, nombre, email",
+        )
+        .eq("id", insertada.id)
+        .maybeSingle();
+      if (errorVerificacion) throw errorVerificacion;
+      if (
+        !verificada ||
+        verificada.satisfaccion !== respuesta.satisfaccion ||
+        verificada.cantidad_visitantes !== respuesta.cantidad_visitantes ||
+        verificada.motivo !== respuesta.motivo ||
+        verificada.rango_edad !== respuesta.rango_edad ||
+        verificada.nacionalidad !== respuesta.nacionalidad ||
+        verificada.comentario !== respuesta.comentario ||
+        verificada.nombre !== respuesta.nombre ||
+        verificada.email !== respuesta.email
+      ) {
+        throw new Error("No se pudo confirmar que la encuesta quedó guardada.");
+      }
 
+      await queryClient.invalidateQueries({ queryKey: ["encuestas_stats"] });
       toast.success("¡Muchas gracias!", {
         description: "Tu opinión ayuda a mejorar Rutas Vivas en Casablanca.",
       });
-      void queryClient.invalidateQueries({ queryKey: ["encuestas_stats"] });
       onComplete();
       resetForm();
     } catch (err: unknown) {
@@ -84,10 +119,12 @@ export function EncuestaModal({ isOpen, onClose, onComplete, onReject }: Encuest
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex h-[min(92dvh,52rem)] max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] min-h-0 flex-col gap-3 overflow-hidden rounded-3xl border-border/80 bg-card p-4 shadow-lift sm:max-w-xl sm:rounded-3xl sm:p-6">
-        <div className="survey-photo-banner -mx-4 -mt-4 h-24 shrink-0 overflow-hidden rounded-t-3xl sm:-mx-6 sm:-mt-6 sm:h-28">
-          <div className="flex h-full items-end px-5 pb-3 text-xs font-semibold uppercase tracking-[0.18em] text-white sm:px-7">
+    <Dialog open={isOpen}>
+      <DialogContent showCloseButton={false} className="flex h-[min(92dvh,52rem)] max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] min-h-0 flex-col gap-3 overflow-hidden rounded-[2rem] border-border/80 bg-card p-4 shadow-2xl sm:max-w-2xl sm:rounded-[2rem] sm:p-6">
+        <div className="relative -mx-4 -mt-4 h-28 shrink-0 overflow-hidden rounded-t-[2rem] sm:-mx-6 sm:-mt-6 sm:h-32">
+          <img src="/images/hero.jpg" alt="" className="absolute inset-0 size-full object-cover" />
+          <div className="absolute inset-0 bg-hero-overlay" />
+          <div className="relative flex h-full items-end px-5 pb-4 text-xs font-semibold uppercase tracking-[0.18em] text-white sm:px-7">
             Casablanca · Chile
           </div>
         </div>

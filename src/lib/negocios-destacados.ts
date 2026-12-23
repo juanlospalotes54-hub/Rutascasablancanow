@@ -3,6 +3,7 @@ export type ElementoDestacado = {
   nombre: string;
   rubro: string;
   descripcion: string;
+  promocion?: string | null;
   imagen: string | null;
   promedio: number | null;
   cantidadResenas: number;

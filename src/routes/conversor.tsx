@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ConversorCLP } from "@/components/ConversorCLP";
-import { FondoRotativo } from "@/components/FondoRotativo";
 import { PageHero } from "@/components/SiteLayout";
 import { useIdioma } from "@/hooks/idioma-context";
 
@@ -20,13 +19,11 @@ export const Route = createFileRoute("/conversor")({
 function Conversor() {
   const { t } = useIdioma();
   return (
-    <main className="relative isolate">
-      <FondoRotativo />
+    <main>
       <PageHero
         eyebrow={t("conv.chip")}
         title={t("conv.titulo")}
         text={t("conv.texto")}
-        image="/images/bodegas-casablanca.jpg"
       />
       <ConversorCLP />
     </main>

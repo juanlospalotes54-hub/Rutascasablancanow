@@ -178,7 +178,6 @@ function Traducir() {
         eyebrow={t("traducir.eyebrow")}
         title={t("traducir.titulo")}
         text={t("traducir.descripcion")}
-        image="/images/mar.jpg"
       />
       <section className="mx-auto max-w-3xl px-5 py-12">
         <div className="rounded-3xl bg-card p-6 shadow-soft ring-1 ring-border md:p-8">
@@ -270,8 +269,8 @@ function Traducir() {
           </div>
 
           <section aria-live="polite" className="mt-6">
-            <div className="mb-2 flex items-center justify-between gap-3 text-sm font-medium">
-              <label htmlFor="texto-traducido">
+            <div className="mb-2 flex flex-col gap-2 text-sm font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <label htmlFor="texto-traducido" className="min-w-0">
                 {t("traducir.resultado")} ·{" "}
                 {IDIOMAS_TRADUCCION.find((item) => item.codigo === destino)?.nombre}
               </label>
@@ -280,7 +279,7 @@ function Traducir() {
                 variant="outline"
                 onClick={() => hablarTexto(resultado, destino)}
                 disabled={!resultado || traduciendo}
-                className="rounded-full"
+                className="w-fit max-w-full rounded-full"
               >
                 <Volume2 className="mr-2 size-4" />
                 {t("traducir.escuchar")}

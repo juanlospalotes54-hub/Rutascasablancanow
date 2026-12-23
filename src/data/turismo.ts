@@ -122,7 +122,13 @@ export const CATEGORIAS: Record<Categoria, { nombre: string; color: string; icon
   NATURALEZA: { nombre: "Naturaleza", color: "#2f7d4f", icono: "🌿" },
 };
 
-export type Punto = { nombre: string; cat: Categoria; pos: LatLng; descripcion: string };
+export type Punto = {
+  nombre: string;
+  cat: Categoria;
+  pos: LatLng;
+  descripcion: string;
+  wikipediaUrl?: string;
+};
 export const PUNTOS: Punto[] = [
   { nombre: "Caleta de Quintay", cat: "MAR", pos: [-33.1940, -71.7008], descripcion: "Puerto de pescadores, paseos en bote y restaurantes frente al mar." },
   { nombre: "Playa Grande de Quintay", cat: "MAR", pos: [-33.1767, -71.6896], descripcion: "Playa amplia y sector costero junto a la caleta de Quintay." },
@@ -134,10 +140,10 @@ export const PUNTOS: Punto[] = [
   { nombre: "Viña Polkowin", cat: "VINAS", pos: [-33.3040, -71.3830], descripcion: "Viña local con viñedos y propuestas gastronómicas en Casablanca." },
   { nombre: "Casa Viñamar", cat: "VINAS", pos: [-33.2450, -71.3950], descripcion: "Viñedos y casa histórica vinculada a espumantes y gastronomía." },
 
-  { nombre: "Plaza de Armas de Casablanca", cat: "HISTORICO", pos: [-33.3197, -71.4110], descripcion: "Centro histórico de la comuna, rodeado de arquitectura tradicional." },
-  { nombre: "Iglesia Santo Domingo de Casablanca", cat: "HISTORICO", pos: [-33.3202, -71.4108], descripcion: "Templo tradicional del centro histórico de Casablanca." },
+  { nombre: "Plaza de Armas de Casablanca", cat: "HISTORICO", pos: [-33.3205262, -71.4100019], descripcion: "Plaza principal de Casablanca; en 1753 el territorio fue nombrado Santa Bárbara la Reina de Casablanca.", wikipediaUrl: "https://es.wikipedia.org/wiki/Casablanca_(Chile)" },
+  { nombre: "Parroquia Santa Bárbara de Casablanca", cat: "HISTORICO", pos: [-33.3203908, -71.4110024], descripcion: "Parroquia ubicada junto a la Plaza de Armas, en el centro histórico de Casablanca.", wikipediaUrl: "https://es.wikipedia.org/wiki/Casablanca_(Chile)" },
   { nombre: "Antigua Estación de Ferrocarriles", cat: "HISTORICO", pos: [-33.3250, -71.4150], descripcion: "Edificio ferroviario histórico ubicado cerca del centro de Casablanca." },
-  { nombre: "Ballenera de Quintay", cat: "HISTORICO", pos: [-33.1985, -71.7065], descripcion: "Complejo patrimonial de la antigua industria ballenera de Quintay." },
+  { nombre: "Ballenera de Quintay", cat: "HISTORICO", pos: [-33.1931125, -71.7022290], descripcion: "Antigua planta que operó entre 1943 y 1967 y fue declarada Monumento Histórico en 2015.", wikipediaUrl: "https://es.wikipedia.org/wiki/Ballenera_de_Quintay" },
 
   { nombre: "Cabañas Tunquén", cat: "CABANAS", pos: [-33.2700, -71.6450], descripcion: "Alojamiento cercano a playa y humedal de Tunquén." },
   { nombre: "Cabañas entre viñedos", cat: "CABANAS", pos: [-33.3400, -71.3600], descripcion: "Alojamiento rural dentro del sector vitivinícola." },

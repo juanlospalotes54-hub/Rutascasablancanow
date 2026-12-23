@@ -54,12 +54,7 @@ function PanelPrestador() {
 
   return (
     <main className="min-h-[70vh]">
-      <section className="relative isolate overflow-hidden bg-foreground">
-        <img
-          src="/images/bodegas-casablanca.jpg"
-          alt=""
-          className="absolute inset-0 -z-10 size-full object-cover"
-        />
+      <section className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10 bg-hero-overlay" />
         <div className="mx-auto max-w-5xl px-5 py-8 text-white md:py-12">
           <div className="flex flex-wrap items-center justify-between gap-3">

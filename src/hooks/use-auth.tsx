@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { Session } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { verificarRolMunicipal } from "@/integrations/supabase/roles";
 
 type AuthState = { session: Session | null; esMunicipalidad: boolean; cargando: boolean };
 const Ctx = createContext<AuthState>({ session: null, esMunicipalidad: false, cargando: true });
@@ -17,8 +18,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async function cargar(session: Session | null) {
       let esMunicipalidad = false;
       if (session) {
-        const { data } = await supabase.rpc("has_role", { _user_id: session.user.id, _role: "municipalidad" });
-        esMunicipalidad = data === true;
+        const { data, error } = await verificarRolMunicipal(session.user.id);
+        if (error) {
+          console.error("No se pudo consultar el rol municipal", error);
+        } else {
+          esMunicipalidad = data === true;
+        }
       }
       setState({ session, esMunicipalidad, cargando: false });
     }
@@ -36,3 +41,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export const useAuth = () => useContext(Ctx);
+
+export function esAdministradorMunicipal(user: User): boolean {
+  return user.email?.toLowerCase() === "administrador@municipalidad.cl";
+}
+
+export async function obtenerRolUsuario(
+  user: User,
+): Promise<"municipalidad" | "moderador" | "prestador" | null> {
+  const rolMetadata = user.app_metadata["role"];
+  if (rolMetadata === "moderador" || rolMetadata === "prestador") return rolMetadata;
+
+  const { data, error } = await verificarRolMunicipal(user.id);
+  if (error) throw error;
+  return data ? "municipalidad" : null;
+}

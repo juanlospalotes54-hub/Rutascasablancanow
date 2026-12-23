@@ -126,7 +126,7 @@ export function MapaGPS({ rutas, filtro = null, recorrido, className }: Props) {
         "Viña Polkowin": { en: "Polkowin Winery", fr: "Domaine Polkowin", pt: "Vinícola Polkowin", zh: "波尔科温酒庄" },
         "Casa Viñamar": { en: "Viñamar House", fr: "Maison Viñamar", pt: "Casa Viñamar", zh: "维尼亚马尔庄园" },
         "Plaza de Armas de Casablanca": { en: "Casablanca Main Square", fr: "Place centrale de Casablanca", pt: "Praça central de Casablanca", zh: "卡萨布兰卡主广场" },
-        "Iglesia Santo Domingo de Casablanca": { en: "Santo Domingo Church", fr: "Église Santo Domingo", pt: "Igreja Santo Domingo", zh: "圣多明戈教堂" },
+        "Parroquia Santa Bárbara de Casablanca": { en: "Santa Bárbara Parish Church", fr: "Paroisse Santa Bárbara", pt: "Paróquia Santa Bárbara", zh: "圣巴巴拉堂区教堂" },
         "Antigua Estación de Ferrocarriles": { en: "Old Railway Station", fr: "Ancienne gare", pt: "Antiga estação ferroviária", zh: "旧火车站" },
         "Ballenera de Quintay": { en: "Quintay Whale Station", fr: "Ancienne station baleinière de Quintay", pt: "Antiga estação baleeira de Quintay", zh: "昆泰捕鲸站" },
         "Cabañas Tunquén": { en: "Tunquén Cabins", fr: "Cabanes Tunquén", pt: "Chalés Tunquén", zh: "通肯木屋" },
@@ -148,6 +148,16 @@ export function MapaGPS({ rutas, filtro = null, recorrido, className }: Props) {
       const t = document.createElement("p"); t.textContent = descripcionTexto; t.style.margin = "4px 0 8px";
       const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = idioma === "en" ? "🧭 Get directions" : idioma === "fr" ? "🧭 Itinéraire" : idioma === "pt" ? "🧭 Como chegar" : idioma === "zh" ? "🧭 如何到达" : "🧭 Cómo llegar";
       box.append(b, t, a);
+      if (p.wikipediaUrl) {
+        const wikipedia = document.createElement("a");
+        wikipedia.href = p.wikipediaUrl;
+        wikipedia.target = "_blank";
+        wikipedia.rel = "noopener noreferrer";
+        wikipedia.textContent = "Wikipedia ↗";
+        wikipedia.style.display = "block";
+        wikipedia.style.marginTop = "6px";
+        box.append(wikipedia);
+      }
       lf.marker(p.pos, { icon }).bindPopup(box).addTo(layer);
     });
 

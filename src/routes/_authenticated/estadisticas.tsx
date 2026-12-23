@@ -2,12 +2,14 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
+import { verificarRolMunicipal } from "@/integrations/supabase/roles";
 import { resumirVisitas } from "@/lib/estadisticas";
 import { useIdioma } from "@/hooks/idioma-context";
 
 export const Route = createFileRoute("/_authenticated/estadisticas")({
   beforeLoad: async ({ context }) => {
-    const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "municipalidad" });
+    const { data, error } = await verificarRolMunicipal(context.user.id);
+    if (error) throw error;
     if (data !== true) throw redirect({ to: "/" });
   },
   head: () => ({

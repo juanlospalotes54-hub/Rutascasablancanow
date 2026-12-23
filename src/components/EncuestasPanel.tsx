@@ -1,18 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardList, RefreshCw, Star } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabaseExtendido, type RespuestaEncuesta } from "@/integrations/supabase/tablas-panel";
 import { Button } from "@/components/ui/button";
 import { useIdioma } from "@/hooks/idioma-context";
 
-type Encuesta = {
-  id: number | string;
-  satisfaccion: number | null;
-  cantidad_visitantes: number | null;
-  motivo: string | null;
-  nacionalidad: string | null;
-  comentario: string | null;
-  created_at: string | null;
-};
+type Encuesta = RespuestaEncuesta;
 
 function contarPor<T extends string>(valores: T[]) {
   const conteo = new Map<string, number>();
@@ -82,14 +74,12 @@ export function EncuestasPanel() {
   const encuestas = useQuery({
     queryKey: ["encuestas_stats"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("encuestas" as never)
-        .select(
-          "id, satisfaccion, cantidad_visitantes, motivo, nacionalidad, comentario, created_at",
-        )
+      const { data, error } = await supabaseExtendido
+        .from("encuestas")
+        .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data as unknown as Encuesta[] | null) ?? [];
+      return data ?? [];
     },
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
@@ -124,6 +114,7 @@ export function EncuestasPanel() {
     respuestas.map((respuesta) => respuesta.nacionalidad || "No especificada"),
   );
   const motivos = contarPor(respuestas.map((respuesta) => respuesta.motivo || "No especificado"));
+  const rangosEdad = contarPor(respuestas.map((respuesta) => respuesta.rango_edad || "No especificado"));
   const calificaciones = Array.from({ length: 7 }, (_, index) => {
     const puntaje = String(index + 1);
     return [
@@ -232,37 +223,48 @@ export function EncuestasPanel() {
             />
           </div>
 
-          <div className="mt-5 max-w-xl">
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
             <BarrasResumen
               titulo={t("encuestas.gruposFrecuentes")}
               items={visitantesPorGrupo}
               total={respuestas.length}
               mensajeVacio={t("encuestas.sinDatosCantidad")}
             />
+            <BarrasResumen titulo="Rango de edad" items={rangosEdad} total={respuestas.length} />
           </div>
 
-          {respuestas.some((respuesta) => respuesta.comentario?.trim()) && (
-            <section className="editorial-card mt-5 rounded-3xl p-5">
-              <h3 className="font-display text-lg font-semibold">Comentarios recientes</h3>
-              <ul className="mt-3 divide-y divide-border">
-                {respuestas
-                  .filter((respuesta) => respuesta.comentario?.trim())
-                  .slice(0, 5)
-                  .map((respuesta) => (
-                    <li key={respuesta.id} className="py-3 first:pt-0 last:pb-0">
-                      <p className="text-sm">{respuesta.comentario}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {respuesta.created_at
-                          ? new Date(respuesta.created_at).toLocaleDateString("es-CL")
-                          : "Fecha no disponible"}
-                        {" · "}
-                        {respuesta.satisfaccion ?? "—"}/7
-                      </p>
-                    </li>
-                  ))}
-              </ul>
-            </section>
-          )}
+          <section className="mt-5 space-y-3">
+            <h3 className="font-display text-lg font-semibold">Respuestas recibidas</h3>
+            {respuestas.map((respuesta) => (
+              <article key={respuesta.id} className="editorial-card rounded-2xl p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h4 className="font-semibold">{respuesta.nombre || "Sin nombre"}</h4>
+                    <p className="break-all text-sm text-muted-foreground">
+                      {respuesta.email || "Sin correo"}
+                    </p>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {respuesta.created_at
+                      ? new Date(respuesta.created_at).toLocaleString("es-CL")
+                      : "Fecha no disponible"}
+                  </p>
+                </div>
+                <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                  <div><dt className="text-muted-foreground">Satisfacción</dt><dd>{respuesta.satisfaccion ?? "—"}/7</dd></div>
+                  <div><dt className="text-muted-foreground">Visitantes</dt><dd>{respuesta.cantidad_visitantes ?? "—"}</dd></div>
+                  <div><dt className="text-muted-foreground">Motivo</dt><dd>{respuesta.motivo || "—"}</dd></div>
+                  <div><dt className="text-muted-foreground">Rango de edad</dt><dd>{respuesta.rango_edad || "—"}</dd></div>
+                  <div><dt className="text-muted-foreground">Nacionalidad</dt><dd>{respuesta.nacionalidad || "—"}</dd></div>
+                </dl>
+                {respuesta.comentario && (
+                  <p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 text-sm">
+                    {respuesta.comentario}
+                  </p>
+                )}
+              </article>
+            ))}
+          </section>
         </>
       )}
     </section>

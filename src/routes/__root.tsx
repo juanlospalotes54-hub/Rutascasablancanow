@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteFooter, SiteHeader } from "../components/SiteLayout";
 import { AuthProvider } from "../hooks/use-auth";
 import { IdiomaProvider } from "../hooks/use-idioma";
+import { FondoRotativo } from "../components/FondoRotativo";
 import { Toaster } from "../components/ui/sonner";
 import { useIdioma } from "../hooks/idioma-context";
 
@@ -135,9 +136,14 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <IdiomaProvider>
       <AuthProvider>
-        <SiteHeader />
-        <Outlet />
-        <SiteFooter />
+        <div className="relative min-h-screen">
+          <FondoRotativo />
+          <div className="relative z-10 min-h-screen">
+            <SiteHeader />
+            <Outlet />
+            <SiteFooter />
+          </div>
+        </div>
         <Toaster />
       </AuthProvider>
       </IdiomaProvider>

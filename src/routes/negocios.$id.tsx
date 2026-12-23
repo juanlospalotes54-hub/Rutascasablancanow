@@ -1,26 +1,30 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type * as Leaflet from "leaflet";
 import { ArrowLeft, Clock, LocateFixed, MapPin, Navigation, Phone, Tag } from "lucide-react";
 import { NEGOCIOS_DEMO, traducirNegocioDemo, type NegocioDemo } from "@/data/turismo";
+import { MapaDireccionNegocio } from "@/components/MapaDireccionNegocio";
 import { Button } from "@/components/ui/button";
 import { useIdioma } from "@/hooks/idioma-context";
+import { firmarImagenesNegocio, supabaseNegocios } from "@/integrations/supabase/negocios-moderacion";
 
 export const Route = createFileRoute("/negocios/$id")({
   loader: ({ params }) => {
     const negocio = NEGOCIOS_DEMO.find((item) => item.id === params.id);
-    if (!negocio) throw notFound();
-    return { negocio };
+    return { negocio: negocio ?? null, id: params.id };
   },
   head: ({ loaderData }) => ({
     meta: loaderData
-      ? [
+      ? loaderData.negocio
+        ? [
           { title: `${loaderData.negocio.nombre} · Negocios · Rutas Casa Blanca` },
           { name: "description", content: loaderData.negocio.descripcion },
           { property: "og:title", content: loaderData.negocio.nombre },
           { property: "og:description", content: loaderData.negocio.descripcion },
           { property: "og:type", content: "article" },
         ]
+        : [{ title: "Negocio · Rutas Casa Blanca" }, { name: "robots", content: "noindex" }]
       : [{ title: "Negocio no encontrado" }, { name: "robots", content: "noindex" }],
   }),
   notFoundComponent: () => (
@@ -32,8 +36,9 @@ export const Route = createFileRoute("/negocios/$id")({
 });
 
 function DetalleNegocio() {
-  const { negocio: original } = Route.useLoaderData();
+  const { negocio: original, id } = Route.useLoaderData();
   const { idioma, t } = useIdioma();
+  if (!original) return <DetalleNegocioPublicado id={id} />;
   const negocio = traducirNegocioDemo(original, idioma);
   const etiquetaEjemplo = idioma === "en" ? "Example" : idioma === "fr" ? "Exemple" : idioma === "pt" ? "Exemplo" : idioma === "zh" ? "示例" : "Ejemplo";
   const inicio = idioma === "en" ? "Home" : idioma === "fr" ? "Accueil" : idioma === "pt" ? "Início" : idioma === "zh" ? "首页" : "Inicio";
@@ -46,7 +51,6 @@ function DetalleNegocio() {
   return (
     <main>
       <section className="relative isolate min-h-[58vh] overflow-hidden">
-        <img src={negocio.imagen} alt={negocio.nombre} fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-hero-overlay" />
         <div className="mx-auto max-w-7xl px-5 py-16 text-white md:py-24">
           <Link to="/" className="inline-flex items-center gap-1 text-sm text-white/80 hover:text-white">
@@ -80,6 +84,135 @@ function DetalleNegocio() {
         <h2 className="font-display text-3xl font-semibold">{t("negocios.gps.titulo")}</h2>
         <p className="mt-2 text-muted-foreground">{t("negocios.gps.descripcion")}</p>
         <MapaUbicacionNegocio negocio={negocio} />
+      </section>
+    </main>
+  );
+}
+
+function DetalleNegocioPublicado({ id }: { id: string }) {
+  const { idioma, t } = useIdioma();
+  const textos = idioma === "en"
+    ? { volver: "Back to businesses", ficha: "Business profile", sobre: "About this business", informacion: "Information", tipo: "Category", horario: "Opening hours", ubicacion: "Address", sinUbicacion: "Location not provided", promocion: "Promotion", cargando: "Loading business…", noEncontrado: "This business was not found or is not approved.", error: "Could not load this business." }
+    : idioma === "fr"
+      ? { volver: "Retour aux commerces", ficha: "Fiche du commerce", sobre: "À propos de ce commerce", informacion: "Informations", tipo: "Catégorie", horario: "Horaires", ubicacion: "Adresse", sinUbicacion: "Adresse non renseignée", promocion: "Promotion", cargando: "Chargement du commerce…", noEncontrado: "Ce commerce est introuvable ou n'est pas approuvé.", error: "Impossible de charger ce commerce." }
+      : idioma === "pt"
+        ? { volver: "Voltar aos negócios", ficha: "Perfil do negócio", sobre: "Sobre este negócio", informacion: "Informações", tipo: "Categoria", horario: "Horário", ubicacion: "Endereço", sinUbicacion: "Localização não informada", promocion: "Promoção", cargando: "Carregando negócio…", noEncontrado: "Este negócio não foi encontrado ou não está aprovado.", error: "Não foi possível carregar este negócio." }
+        : idioma === "zh"
+          ? { volver: "返回商家列表", ficha: "商家资料", sobre: "关于此商家", informacion: "信息", tipo: "类别", horario: "营业时间", ubicacion: "地址", sinUbicacion: "未提供位置", promocion: "优惠", cargando: "正在加载商家…", noEncontrado: "未找到此商家或尚未获批。", error: "无法加载此商家。" }
+          : { volver: "Volver a los negocios", ficha: "Ficha del negocio", sobre: "Acerca de este negocio", informacion: "Información", tipo: "Rubro", horario: "Horario", ubicacion: "Dirección", sinUbicacion: "Ubicación no informada", promocion: "Promoción", cargando: "Cargando negocio…", noEncontrado: "No se encontró este negocio o todavía no está aprobado.", error: "No se pudo cargar este negocio." };
+  const negocioQuery = useQuery({
+    queryKey: ["negocio-publicado", id],
+    queryFn: async () => {
+      const { data, error } = await supabaseNegocios
+        .from("negocios")
+        .select("*")
+        .eq("id", id)
+        .eq("estado", "aprobada")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      const imagenes = data.imagenes ?? [];
+      const rutas = [...new Set([data.imagen_principal, ...imagenes].filter((ruta): ruta is string => Boolean(ruta)))];
+      const urls = await firmarImagenesNegocio(rutas);
+      return {
+        negocio: { ...data, imagenes },
+        imagenes: rutas.map((ruta) => ({ ruta, url: urls.get(ruta) ?? "" })),
+      };
+    },
+  });
+
+  if (negocioQuery.isLoading) {
+    return <main className="mx-auto max-w-7xl px-5 py-20 text-muted-foreground">{textos.cargando}</main>;
+  }
+  if (negocioQuery.error) {
+    return (
+      <main className="mx-auto max-w-7xl px-5 py-20">
+        <p role="alert" className="text-destructive">
+          {textos.error} {negocioQuery.error instanceof Error ? negocioQuery.error.message : ""}
+        </p>
+        <Link to="/pymes" className="mt-4 inline-flex text-primary hover:underline">{textos.volver}</Link>
+      </main>
+    );
+  }
+  const resultado = negocioQuery.data;
+  if (!resultado) {
+    return (
+      <main className="mx-auto max-w-7xl px-5 py-20">
+        <p>{textos.noEncontrado}</p>
+        <Link to="/pymes" className="mt-4 inline-flex text-primary hover:underline">{textos.volver}</Link>
+      </main>
+    );
+  }
+
+  const { negocio, imagenes } = resultado;
+  const posicion = negocio.latitud != null && negocio.longitud != null
+    ? { lat: negocio.latitud, lng: negocio.longitud }
+    : null;
+  return (
+    <main>
+      <section className="relative isolate overflow-hidden bg-hero-overlay">
+        <div className="mx-auto max-w-7xl px-5 py-12 text-white md:py-20">
+          <Link to="/pymes" className="inline-flex items-center gap-1 text-sm text-white/80 hover:text-white">
+            <ArrowLeft className="size-4" /> {textos.volver}
+          </Link>
+          <span className="mt-6 block w-fit rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground">
+            {negocio.rubro}
+          </span>
+          <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold md:text-6xl">{negocio.nombre}</h1>
+          {negocio.descripcion && <p className="mt-4 max-w-2xl text-lg text-white/85">{negocio.descripcion}</p>}
+        </div>
+      </section>
+
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">{textos.ficha}</p>
+          <h2 className="mt-2 font-display text-3xl font-semibold">{textos.sobre}</h2>
+          <p className="mt-5 whitespace-pre-wrap text-lg leading-relaxed text-muted-foreground">
+            {negocio.descripcion || t("pymes.sinDescripcion")}
+          </p>
+          {negocio.promocion && (
+            <p className="mt-5 flex items-start gap-3 rounded-2xl bg-accent/30 p-4 text-foreground">
+              <Tag className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span><strong>{textos.promocion}:</strong> {negocio.promocion}</span>
+            </p>
+          )}
+          {imagenes.some(({ url }) => url) && (
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              {imagenes.filter(({ url }) => url).map(({ ruta, url }) => (
+                <img key={ruta} src={url} alt={negocio.nombre} className="h-64 w-full rounded-2xl object-cover" />
+              ))}
+            </div>
+          )}
+        </section>
+        <aside className="h-fit rounded-3xl bg-card p-6 shadow-soft ring-1 ring-border">
+          <h2 className="font-display text-2xl font-semibold">{textos.informacion}</h2>
+          <div className="mt-5 space-y-4 text-sm">
+            <p className="flex items-start gap-3"><Tag className="mt-0.5 size-4 shrink-0 text-primary" /><span><strong>{textos.tipo}:</strong> {negocio.rubro}</span></p>
+            {negocio.horario && <p className="flex items-start gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-primary" /><span><strong>{textos.horario}:</strong> {negocio.horario}</span></p>}
+            <p className="flex items-start gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-primary" /><span><strong>{textos.ubicacion}:</strong> {negocio.direccion || textos.sinUbicacion}</span></p>
+            {negocio.telefono && <p className="flex items-start gap-3"><Phone className="mt-0.5 size-4 shrink-0 text-primary" /><a href={`tel:${negocio.telefono}`} className="hover:text-primary">{negocio.telefono}</a></p>}
+          </div>
+        </aside>
+      </div>
+
+      <section className="mx-auto max-w-7xl px-5 pb-12">
+        <h2 className="font-display text-3xl font-semibold">{t("negocios.gps.titulo")}</h2>
+        {posicion ? (
+          <>
+            <p className="mt-2 text-muted-foreground">{negocio.direccion || textos.ubicacion}</p>
+            <MapaDireccionNegocio posicion={posicion} />
+            <a
+              href={`https://www.google.com/maps/dir/?api=1&destination=${posicion.lat},${posicion.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              <Navigation className="size-4" /> {t("negocios.gps.comoLlegar")}
+            </a>
+          </>
+        ) : (
+          <p className="mt-2 text-muted-foreground">{textos.sinUbicacion}</p>
+        )}
       </section>
     </main>
   );
