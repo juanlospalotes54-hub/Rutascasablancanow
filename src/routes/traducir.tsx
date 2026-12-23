@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRightLeft, Languages, LoaderCircle, Mic, MicOff, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { FondoRotativo } from "@/components/FondoRotativo";
 import { PageHero } from "@/components/SiteLayout";
 import { useIdioma } from "@/hooks/idioma-context";
 import { traducirTexto } from "@/lib/traducir.functions";
@@ -59,7 +58,6 @@ function Traducir() {
   const [error, setError] = useState("");
   const reconocedorRef = useRef<ReconocedorVoz | null>(null);
   const textoVozRef = useRef("");
-  const vozConErrorRef = useRef(false);
 
   useEffect(
     () => () => {
@@ -119,7 +117,6 @@ function Traducir() {
     reconocedor.continuous = false;
     reconocedor.interimResults = true;
     textoVozRef.current = "";
-    vozConErrorRef.current = false;
     reconocedor.onresult = (event) => {
       textoVozRef.current = Array.from(event.results)
         .map((resultadoVoz) => resultadoVoz[0]?.transcript ?? "")
@@ -131,20 +128,13 @@ function Traducir() {
       if (textoVozRef.current.length === 800) reconocedorRef.current?.stop();
     };
     reconocedor.onerror = (event) => {
-      vozConErrorRef.current = true;
       setError(event.error === "not-allowed" ? t("traducir.permiso") : t("traducir.errorVoz"));
     };
     reconocedor.onend = () => {
       const frase = textoVozRef.current;
-      const vozConError = vozConErrorRef.current;
-      vozConErrorRef.current = false;
       reconocedorRef.current = null;
       setEscuchando(false);
-      if (!frase) {
-        if (!vozConError) setError(t("traducir.sinVoz"));
-        return;
-      }
-      void traducirFrase(frase);
+      if (!frase) setError(t("traducir.sinVoz"));
     };
 
     setError("");
@@ -183,111 +173,104 @@ function Traducir() {
   }
 
   return (
-    <main className="relative isolate">
-      <FondoRotativo />
+    <main>
       <PageHero
         eyebrow={t("traducir.eyebrow")}
         title={t("traducir.titulo")}
         text={t("traducir.descripcion")}
-        image="/images/bodegas-casablanca.jpg"
+        image="/images/mar.jpg"
       />
-      <section className="mx-auto max-w-4xl px-5 py-12 md:py-16">
-        <div className="editorial-card rounded-3xl p-6 md:p-9">
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void traducirFrase(texto);
-            }}
-          >
-            <div className="grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-              <label className="grid gap-2 text-sm font-medium">
-                {t("traducir.origen")}
-                <select
-                  value={origen}
-                  onChange={(event) => cambiarOrigen(event.target.value as CodigoIdioma)}
-                  disabled={escuchando || traduciendo}
-                  className="h-12 rounded-xl border border-input bg-background px-4 shadow-xs transition focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {IDIOMAS_TRADUCCION.map((item) => (
-                    <option key={item.codigo} value={item.codigo}>
-                      {item.nombre}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={intercambiarIdiomas}
+      <section className="mx-auto max-w-3xl px-5 py-12">
+        <div className="rounded-3xl bg-card p-6 shadow-soft ring-1 ring-border md:p-8">
+          <div className="grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+            <label className="grid gap-2 text-sm font-medium">
+              {t("traducir.origen")}
+              <select
+                value={origen}
+                onChange={(event) => cambiarOrigen(event.target.value as CodigoIdioma)}
                 disabled={escuchando || traduciendo}
-                aria-label={t("traducir.intercambiar")}
-                title={t("traducir.intercambiar")}
-                className="mx-auto"
+                className="h-11 rounded-xl border border-input bg-background px-3"
               >
-                <ArrowRightLeft className="size-5" />
-              </Button>
-              <label className="grid gap-2 text-sm font-medium">
-                {t("traducir.destino")}
-                <select
-                  value={destino}
-                  onChange={(event) => cambiarDestino(event.target.value as CodigoIdioma)}
-                  disabled={escuchando || traduciendo}
-                  className="h-12 rounded-xl border border-input bg-background px-4 shadow-xs transition focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {IDIOMAS_TRADUCCION.map((item) => (
-                    <option key={item.codigo} value={item.codigo}>
-                      {item.nombre}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <label className="mt-6 grid gap-2 text-sm font-medium">
-              {t("traducir.tuFrase")}
-              <textarea
-                value={texto}
-                onChange={(event) => {
-                  setTexto(event.target.value);
-                  setResultado("");
-                  setError("");
-                }}
-                maxLength={800}
-                rows={3}
-                disabled={escuchando || traduciendo}
-                placeholder={t("traducir.placeholder")}
-                className="resize-y rounded-2xl border border-input bg-background p-4 text-base font-normal leading-relaxed outline-none transition focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-              />
+                {IDIOMAS_TRADUCCION.map((item) => (
+                  <option key={item.codigo} value={item.codigo}>
+                    {item.nombre}
+                  </option>
+                ))}
+              </select>
             </label>
-            <div className="mt-2 text-right text-xs text-muted-foreground">{texto.length}/800</div>
-            <div className="mt-3 flex flex-wrap gap-3">
-              <Button
-                type="button"
-                onClick={escuchando ? () => reconocedorRef.current?.stop() : iniciarVoz}
-                disabled={traduciendo}
-                className="min-h-12 flex-1 rounded-full px-6 text-primary-foreground shadow-sm hover:bg-primary/90 sm:flex-none"
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={intercambiarIdiomas}
+              disabled={escuchando || traduciendo}
+              aria-label={t("traducir.intercambiar")}
+              title={t("traducir.intercambiar")}
+              className="mx-auto"
+            >
+              <ArrowRightLeft className="size-5" />
+            </Button>
+            <label className="grid gap-2 text-sm font-medium">
+              {t("traducir.destino")}
+              <select
+                value={destino}
+                onChange={(event) => cambiarDestino(event.target.value as CodigoIdioma)}
+                disabled={escuchando || traduciendo}
+                className="h-11 rounded-xl border border-input bg-background px-3"
               >
-                {escuchando ? <MicOff className="mr-2 size-4" /> : <Mic className="mr-2 size-4" />}
-                {escuchando ? t("traducir.detener") : t("traducir.hablar")}
-              </Button>
-              <Button
-                type="submit"
-                disabled={!texto.trim() || traduciendo || escuchando || origen === destino}
-                className="min-h-12 flex-1 rounded-full px-6 text-primary-foreground shadow-sm hover:bg-primary/90 sm:flex-none"
-              >
-                {traduciendo ? (
-                  <LoaderCircle className="mr-2 size-4 animate-spin" />
-                ) : (
-                  <Languages className="mr-2 size-4" />
-                )}
-                {traduciendo ? t("traducir.procesando") : t("traducir.traducir")}
-              </Button>
-            </div>
-          </form>
+                {IDIOMAS_TRADUCCION.map((item) => (
+                  <option key={item.codigo} value={item.codigo}>
+                    {item.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <label className="mt-6 grid gap-2 text-sm font-medium">
+            {t("traducir.tuFrase")}
+            <textarea
+              value={texto}
+              onChange={(event) => {
+                setTexto(event.target.value);
+                setResultado("");
+                setError("");
+              }}
+              maxLength={800}
+              rows={3}
+              disabled={escuchando || traduciendo}
+              placeholder={t("traducir.placeholder")}
+              className="resize-y rounded-2xl border border-input bg-background p-4 text-base font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+            />
+          </label>
+          <div className="mt-2 text-right text-xs text-muted-foreground">{texto.length}/800</div>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <Button
+              type="button"
+              onClick={escuchando ? () => reconocedorRef.current?.stop() : iniciarVoz}
+              disabled={traduciendo}
+              className="min-h-12 flex-1 rounded-full bg-primary px-6 text-primary-foreground hover:bg-primary/90 sm:flex-none"
+            >
+              {escuchando ? <MicOff className="mr-2 size-4" /> : <Mic className="mr-2 size-4" />}
+              {escuchando ? t("traducir.detener") : t("traducir.hablar")}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => void traducirFrase(texto)}
+              disabled={!texto.trim() || traduciendo || escuchando || origen === destino}
+              className="min-h-12 flex-1 rounded-full bg-primary px-6 text-primary-foreground hover:bg-primary/90 sm:flex-none"
+            >
+              {traduciendo ? (
+                <LoaderCircle className="mr-2 size-4 animate-spin" />
+              ) : (
+                <Languages className="mr-2 size-4" />
+              )}
+              {traduciendo ? t("traducir.procesando") : t("traducir.traducir")}
+            </Button>
+          </div>
 
           <section aria-live="polite" className="mt-6">
-            <div className="mb-2 flex flex-col items-start gap-2 text-sm font-medium sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <div className="mb-2 flex items-center justify-between gap-3 text-sm font-medium">
               <label htmlFor="texto-traducido">
                 {t("traducir.resultado")} ·{" "}
                 {IDIOMAS_TRADUCCION.find((item) => item.codigo === destino)?.nombre}
@@ -297,7 +280,7 @@ function Traducir() {
                 variant="outline"
                 onClick={() => hablarTexto(resultado, destino)}
                 disabled={!resultado || traduciendo}
-                className="max-w-full rounded-full whitespace-normal"
+                className="rounded-full"
               >
                 <Volume2 className="mr-2 size-4" />
                 {t("traducir.escuchar")}
