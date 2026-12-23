@@ -5,7 +5,30 @@ let lastCapturedError: { error: unknown; at: number } | undefined;
 const TTL_MS = 5_000;
 
 function record(error: unknown) {
+  // Ignore client disconnect / abort errors so they never trigger error pages or 500 logs
+  if (isAbortOrDisconnect(error)) return;
   lastCapturedError = { error, at: Date.now() };
+}
+
+function isAbortOrDisconnect(error: unknown): boolean {
+  if (!error) return false;
+  if (typeof error === "string") {
+    const s = error.toLowerCase();
+    return s.includes("aborted") || s.includes("connection reset") || s.includes("broken pipe");
+  }
+  if (error instanceof Error) {
+    const msg = error.message.toLowerCase();
+    const code = (error as { code?: unknown }).code;
+    return (
+      msg.includes("aborted") ||
+      msg.includes("connection reset") ||
+      msg.includes("broken pipe") ||
+      code === "ECONNRESET" ||
+      code === "EPIPE" ||
+      code === "ERR_HTTP_REQUEST_ABORTED"
+    );
+  }
+  return false;
 }
 
 // h3's HTTPError serializes to {"status":500,"unhandled":true,"message":"HTTPError"} —
@@ -55,18 +78,24 @@ function isErrorLike(value: unknown): value is Error {
 const originalConsoleError = console.error.bind(console);
 console.error = (...args: unknown[]) => {
   const expanded = args.map((arg) => {
+    if (isAbortOrDisconnect(arg)) return null;
     if (!isErrorLike(arg)) return arg;
     record(arg);
     return describeError(arg);
-  });
+  }).filter((x) => x !== null);
+  if (expanded.length === 0) return;
   originalConsoleError(...expanded);
 };
 
 if (typeof globalThis.addEventListener === "function") {
-  globalThis.addEventListener("error", (event) => record((event as ErrorEvent).error ?? event));
-  globalThis.addEventListener("unhandledrejection", (event) =>
-    record((event as PromiseRejectionEvent).reason),
-  );
+  globalThis.addEventListener("error", (event) => {
+    const err = (event as ErrorEvent).error ?? event;
+    if (!isAbortOrDisconnect(err)) record(err);
+  });
+  globalThis.addEventListener("unhandledrejection", (event) => {
+    const reason = (event as PromiseRejectionEvent).reason;
+    if (!isAbortOrDisconnect(reason)) record(reason);
+  });
 }
 
 export function consumeLastCapturedError(): unknown {
@@ -79,3 +108,4 @@ export function consumeLastCapturedError(): unknown {
   lastCapturedError = undefined;
   return error;
 }
+

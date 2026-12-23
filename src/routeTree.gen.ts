@@ -12,12 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ConversorRouteImport } from './routes/conversor'
 import { Route as MapaRouteImport } from './routes/mapa'
 import { Route as NoticiasRouteImport } from './routes/noticias'
 import { Route as PymesRouteImport } from './routes/pymes'
 import { Route as TraducirRouteImport } from './routes/traducir'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedEstadisticasRouteImport } from './routes/_authenticated/estadisticas'
 import { Route as AuthenticatedModeracionRouteImport } from './routes/_authenticated/moderacion'
+import { Route as AuthenticatedPanelPrestadorRouteImport } from './routes/_authenticated/panel-prestador'
 import { Route as NegociosIdRouteImport } from './routes/negocios.$id'
 import { Route as NoticiasIdRouteImport } from './routes/noticias.$id'
 
@@ -33,6 +36,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConversorRoute = ConversorRouteImport.update({
+  id: '/conversor',
+  path: '/conversor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapaRoute = MapaRouteImport.update({
@@ -55,6 +63,11 @@ const TraducirRoute = TraducirRouteImport.update({
   path: '/traducir',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedEstadisticasRoute =
   AuthenticatedEstadisticasRouteImport.update({
     id: '/estadisticas',
@@ -66,6 +79,12 @@ const AuthenticatedModeracionRoute = AuthenticatedModeracionRouteImport.update({
   path: '/moderacion',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPanelPrestadorRoute =
+  AuthenticatedPanelPrestadorRouteImport.update({
+    id: '/panel-prestador',
+    path: '/panel-prestador',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const NegociosIdRoute = NegociosIdRouteImport.update({
   id: '/negocios/$id',
   path: '/negocios/$id',
@@ -80,24 +99,30 @@ const NoticiasIdRoute = NoticiasIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/conversor': typeof ConversorRoute
   '/mapa': typeof MapaRoute
   '/noticias': typeof NoticiasRouteWithChildren
   '/pymes': typeof PymesRoute
   '/traducir': typeof TraducirRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/estadisticas': typeof AuthenticatedEstadisticasRoute
   '/moderacion': typeof AuthenticatedModeracionRoute
+  '/panel-prestador': typeof AuthenticatedPanelPrestadorRoute
   '/negocios/$id': typeof NegociosIdRoute
   '/noticias/$id': typeof NoticiasIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/conversor': typeof ConversorRoute
   '/mapa': typeof MapaRoute
   '/noticias': typeof NoticiasRouteWithChildren
   '/pymes': typeof PymesRoute
   '/traducir': typeof TraducirRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/estadisticas': typeof AuthenticatedEstadisticasRoute
   '/moderacion': typeof AuthenticatedModeracionRoute
+  '/panel-prestador': typeof AuthenticatedPanelPrestadorRoute
   '/negocios/$id': typeof NegociosIdRoute
   '/noticias/$id': typeof NoticiasIdRoute
 }
@@ -106,12 +131,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/conversor': typeof ConversorRoute
   '/mapa': typeof MapaRoute
   '/noticias': typeof NoticiasRouteWithChildren
   '/pymes': typeof PymesRoute
   '/traducir': typeof TraducirRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/estadisticas': typeof AuthenticatedEstadisticasRoute
   '/_authenticated/moderacion': typeof AuthenticatedModeracionRoute
+  '/_authenticated/panel-prestador': typeof AuthenticatedPanelPrestadorRoute
   '/negocios/$id': typeof NegociosIdRoute
   '/noticias/$id': typeof NoticiasIdRoute
 }
@@ -120,24 +148,30 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/conversor'
     | '/mapa'
     | '/noticias'
     | '/pymes'
     | '/traducir'
+    | '/admin'
     | '/estadisticas'
     | '/moderacion'
+    | '/panel-prestador'
     | '/negocios/$id'
     | '/noticias/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/conversor'
     | '/mapa'
     | '/noticias'
     | '/pymes'
     | '/traducir'
+    | '/admin'
     | '/estadisticas'
     | '/moderacion'
+    | '/panel-prestador'
     | '/negocios/$id'
     | '/noticias/$id'
   id:
@@ -145,12 +179,15 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/conversor'
     | '/mapa'
     | '/noticias'
     | '/pymes'
     | '/traducir'
+    | '/_authenticated/admin'
     | '/_authenticated/estadisticas'
     | '/_authenticated/moderacion'
+    | '/_authenticated/panel-prestador'
     | '/negocios/$id'
     | '/noticias/$id'
   fileRoutesById: FileRoutesById
@@ -159,6 +196,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ConversorRoute: typeof ConversorRoute
   MapaRoute: typeof MapaRoute
   NoticiasRoute: typeof NoticiasRouteWithChildren
   PymesRoute: typeof PymesRoute
@@ -189,6 +227,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conversor': {
+      id: '/conversor'
+      path: '/conversor'
+      fullPath: '/conversor'
+      preLoaderRoute: typeof ConversorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mapa': {
       id: '/mapa'
       path: '/mapa'
@@ -217,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TraducirRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/estadisticas': {
       id: '/_authenticated/estadisticas'
       path: '/estadisticas'
@@ -229,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/moderacion'
       fullPath: '/moderacion'
       preLoaderRoute: typeof AuthenticatedModeracionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/panel-prestador': {
+      id: '/_authenticated/panel-prestador'
+      path: '/panel-prestador'
+      fullPath: '/panel-prestador'
+      preLoaderRoute: typeof AuthenticatedPanelPrestadorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/negocios/$id': {
@@ -249,13 +308,17 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedEstadisticasRoute: typeof AuthenticatedEstadisticasRoute
   AuthenticatedModeracionRoute: typeof AuthenticatedModeracionRoute
+  AuthenticatedPanelPrestadorRoute: typeof AuthenticatedPanelPrestadorRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedEstadisticasRoute: AuthenticatedEstadisticasRoute,
   AuthenticatedModeracionRoute: AuthenticatedModeracionRoute,
+  AuthenticatedPanelPrestadorRoute: AuthenticatedPanelPrestadorRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -277,6 +340,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ConversorRoute: ConversorRoute,
   MapaRoute: MapaRoute,
   NoticiasRoute: NoticiasRouteWithChildren,
   PymesRoute: PymesRoute,

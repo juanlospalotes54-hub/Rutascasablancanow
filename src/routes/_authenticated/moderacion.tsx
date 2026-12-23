@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { PageHero } from "@/components/SiteLayout";
 import { useIdioma } from "@/hooks/idioma-context";
 import { firmarImagenesNegocio, supabaseNegocios, type EstadoNegocio } from "@/integrations/supabase/negocios-moderacion";
 
@@ -30,7 +31,7 @@ function Moderacion() {
         .select("*")
         .eq("estado", "pendiente")
         .order("created_at", { ascending: true });
-      if (error) throw error;
+      if (error) throw new Error(`[${error.code}] ${error.message}`);
       const negocios = data.map((negocio) => ({ ...negocio, imagenes: negocio.imagenes ?? [] }));
       const urlPorRuta = await firmarImagenesNegocio(negocios.flatMap((negocio) => negocio.imagenes));
       return negocios.map((negocio) => ({
@@ -44,8 +45,17 @@ function Moderacion() {
   });
   const revisar = useMutation({
     mutationFn: async ({ id, estado }: { id: string; estado: Extract<EstadoNegocio, "aprobada" | "rechazada"> }) => {
-      const { error } = await supabaseNegocios.from("negocios").update({ estado }).eq("id", id);
-      if (error) throw error;
+      const { data, error } = await supabaseNegocios
+        .from("negocios")
+        .update({ estado })
+        .eq("id", id)
+        .eq("estado", "pendiente")
+        .select("id")
+        .maybeSingle();
+      if (error) throw new Error(`[${error.code}] ${error.message}`);
+      if (!data) {
+        throw new Error("No se actualizó la solicitud. Verifica los permisos UPDATE de municipalidad en RLS.");
+      }
     },
     onSuccess: (_, { estado }) => {
       toast.success(t(estado === "aprobada" ? "moderacion.aprobada" : "moderacion.rechazada"));
@@ -56,16 +66,20 @@ function Moderacion() {
   });
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-12">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">{t("moderacion.eyebrow")}</p>
-      <h1 className="mt-2 font-display text-4xl font-semibold">{t("moderacion.titulo")}</h1>
-      <p className="mt-2 text-muted-foreground">{t("moderacion.texto")}</p>
+    <main>
+      <PageHero
+        eyebrow={t("moderacion.eyebrow")}
+        title={t("moderacion.titulo")}
+        text={t("moderacion.texto")}
+        image="/images/bodegas-casablanca.jpg"
+      />
+      <div className="mx-auto max-w-7xl px-5 py-12 md:py-16">
       {solicitudes.isLoading && <p className="mt-8 text-muted-foreground">{t("moderacion.cargando")}</p>}
       {solicitudes.error && <p role="alert" className="mt-8 text-destructive">{t("moderacion.error")}</p>}
       {solicitudes.data?.length === 0 && <p className="mt-8 text-muted-foreground">{t("moderacion.vacias")}</p>}
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         {solicitudes.data?.map((negocio) => (
-          <article key={negocio.id} className="rounded-3xl bg-card p-6 shadow-soft ring-1 ring-border">
+          <article key={negocio.id} className="editorial-card rounded-3xl p-6 md:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">{negocio.rubro}</span>
               <span className="text-xs text-muted-foreground">{new Date(negocio.created_at).toLocaleDateString()}</span>
@@ -105,6 +119,7 @@ function Moderacion() {
             </div>
           </article>
         ))}
+      </div>
       </div>
     </main>
   );

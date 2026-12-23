@@ -22,3 +22,28 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Traducción por voz
+
+El reconocimiento y la reproducción de voz usan Web Speech API en el navegador. La traducción
+usa una instancia de LibreTranslate, basada en Argos Translate, configurada en el servidor mediante
+`ARGOS_TRANSLATE_URL`.
+
+Para usar la traducción localmente en Windows, instala [uv](https://docs.astral.sh/uv/) y ejecuta
+LibreTranslate en una terminal:
+
+```sh
+uvx --python 3.11 --from libretranslate libretranslate --host 127.0.0.1 --port 5000 --load-only en,es,fr,pt --threads 2
+```
+
+La primera ejecución descarga los modelos de idioma. Configura
+`ARGOS_TRANSLATE_URL=http://127.0.0.1:5000` en `.env.local` y reinicia `npm run dev`. Mantén
+LibreTranslate ejecutándose mientras uses el traductor; si la terminal o el proceso se cierra, las
+traducciones dejan de funcionar.
+
+En producción, configura `ARGOS_TRANSLATE_URL` en el entorno del servidor con una instancia
+Argos/LibreTranslate persistente, monitorizada y accesible por HTTPS desde el servidor de la app.
+Esa instancia debe tener los modelos `en`, `es`, `fr` y `pt` instalados. No uses `localhost` ni
+`127.0.0.1` en producción: apuntarían al propio contenedor de la app, no a tu computador. La
+integración reintenta fallos temporales de red y del servidor hasta tres veces, con un límite de
+10 segundos por intento; esto no sustituye mantener disponible la instancia de traducción.

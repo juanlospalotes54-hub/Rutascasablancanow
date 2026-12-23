@@ -45,28 +45,28 @@ function DetalleNegocio() {
   const ubicacion = idioma === "en" ? "Location" : idioma === "fr" ? "Lieu" : idioma === "pt" ? "Localização" : idioma === "zh" ? "位置" : "Ubicación";
   return (
     <main>
-      <section className="relative isolate min-h-[58vh] overflow-hidden">
+      <section className="relative isolate flex min-h-[58vh] items-end overflow-hidden border-b border-primary/15">
         <img src={negocio.imagen} alt={negocio.nombre} fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-hero-overlay" />
-        <div className="mx-auto max-w-7xl px-5 py-16 text-white md:py-24">
-          <Link to="/" className="inline-flex items-center gap-1 text-sm text-white/80 hover:text-white">
+        <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-16 text-white md:pb-16 md:pt-24">
+          <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm text-white/90 backdrop-blur transition hover:bg-white/20 hover:text-white">
             <ArrowLeft className="size-4" /> {inicio}
           </Link>
-          <span className="mt-6 block w-fit rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground">
+          <span className="mt-7 block w-fit rounded-full bg-accent px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-accent-foreground">
             {etiquetaEjemplo} · {negocio.rubro}
           </span>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold md:text-6xl">{negocio.nombre}</h1>
-          <p className="mt-4 max-w-xl text-lg text-white/85">{negocio.descripcion}</p>
+          <h1 className="mt-4 max-w-3xl font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">{negocio.nombre}</h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">{negocio.descripcion}</p>
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">{ficha}</p>
           <h2 className="mt-2 font-display text-3xl font-semibold">{sobre}</h2>
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{negocio.detalle}</p>
         </section>
-        <aside className="rounded-3xl bg-card p-6 shadow-soft ring-1 ring-border">
+        <aside className="editorial-card rounded-3xl p-6">
           <h2 className="font-display text-2xl font-semibold">{informacion}</h2>
           <div className="mt-5 space-y-4 text-sm">
             <p className="flex items-start gap-3"><Tag className="mt-0.5 size-4 shrink-0 text-primary" /><span><strong>{tipo}:</strong> {negocio.rubro}</span></p>
@@ -76,7 +76,7 @@ function DetalleNegocio() {
           </div>
         </aside>
       </div>
-      <section className="mx-auto max-w-7xl px-5 pb-12">
+      <section className="mx-auto max-w-7xl px-5 pb-16">
         <h2 className="font-display text-3xl font-semibold">{t("negocios.gps.titulo")}</h2>
         <p className="mt-2 text-muted-foreground">{t("negocios.gps.descripcion")}</p>
         <MapaUbicacionNegocio negocio={negocio} />
@@ -184,7 +184,7 @@ function MapaUbicacionNegocio({ negocio }: { negocio: NegocioDemo }) {
 
   return (
     <div className="mt-6">
-      <div ref={contenedor} role="application" aria-label={t("negocios.gps.titulo")} className="h-80 w-full overflow-hidden rounded-3xl bg-secondary ring-1 ring-border" />
+      <div ref={contenedor} role="application" aria-label={t("negocios.gps.titulo")} className="mt-4 h-80 w-full overflow-hidden rounded-3xl bg-secondary shadow-soft ring-1 ring-border" />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button type="button" variant="secondary" className="rounded-full" disabled={!listo || buscando} onClick={ubicarme}>
           <LocateFixed /> {buscando ? t("negocios.gps.buscando") : t("negocios.gps.miUbicacion")}

@@ -33,11 +33,20 @@ async function normalizeCatastrophicSsrResponse(
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
 
-  const body = await response.clone().text();
+  let body = "";
+  try {
+    body = await response.clone().text();
+  } catch (err) {
+    if (request.signal.aborted || isClientDisconnectError(err)) {
+      return new Response(null, { status: 499 });
+    }
+    return response;
+  }
+
   if (!isH3SwallowedErrorBody(body)) return response;
 
   const error = consumeLastCapturedError();
-  if (isClientDisconnectError(error)) return new Response(null, { status: 499 });
+  if (isClientDisconnectError(error) || request.signal.aborted) return new Response(null, { status: 499 });
 
   console.error(error ?? new Error(`h3 swallowed SSR error: ${body}`));
   return new Response(renderErrorPage(), {
@@ -60,6 +69,9 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    if (request.signal.aborted) {
+      return new Response(null, { status: 499 });
+    }
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

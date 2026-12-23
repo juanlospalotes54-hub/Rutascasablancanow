@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteFooter, SiteHeader } from "../components/SiteLayout";
 import { AuthProvider } from "../hooks/use-auth";
+import { AccountApprovalGate } from "@/components/AccountApprovalGate";
 import { IdiomaProvider } from "../hooks/use-idioma";
 import { Toaster } from "../components/ui/sonner";
 import { useIdioma } from "../hooks/idioma-context";
@@ -25,9 +26,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">{t("common.notfound")}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("common.notfoundtexto")}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("common.notfoundtexto")}</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -55,9 +54,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {t("common.error")}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("common.errortexto")}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("common.errortexto")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -89,10 +86,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Rutas Casa Blanca · Viñedos, mar y naturaleza" },
-      { name: "description", content: "Rutas GPS por los viñedos, la costa y la naturaleza del valle de Casablanca, Chile." },
+      {
+        name: "description",
+        content:
+          "Rutas GPS por los viñedos, la costa y la naturaleza del valle de Casablanca, Chile.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Rutas Casa Blanca" },
-      { property: "og:description", content: "Rutas GPS por los viñedos, la costa y la naturaleza del valle de Casablanca, Chile." },
+      {
+        property: "og:description",
+        content:
+          "Rutas GPS por los viñedos, la costa y la naturaleza del valle de Casablanca, Chile.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -103,8 +108,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" },
-
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -134,12 +141,14 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <IdiomaProvider>
-      <AuthProvider>
-        <SiteHeader />
-        <Outlet />
-        <SiteFooter />
-        <Toaster />
-      </AuthProvider>
+        <AuthProvider>
+          <AccountApprovalGate>
+            <SiteHeader />
+            <Outlet />
+            <SiteFooter />
+          </AccountApprovalGate>
+          <Toaster />
+        </AuthProvider>
       </IdiomaProvider>
     </QueryClientProvider>
   );

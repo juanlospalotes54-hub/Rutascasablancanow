@@ -1,40 +1,119 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Casa con uvas y copa de vino">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700" role="img" aria-label="Escudo de Armas de Casablanca">
   <defs>
-    <radialGradient id="fondo" cx="38%" cy="28%" r="85%">
-      <stop offset="0" stop-color="#a8155f"/><stop offset=".65" stop-color="#7d0a49"/><stop offset="1" stop-color="#5a0834"/>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE853"/><stop offset="50%" stop-color="#E5C100"/><stop offset="100%" stop-color="#C79800"/>
+    </linearGradient>
+    <linearGradient id="gold-light" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF385"/><stop offset="100%" stop-color="#D4AA00"/>
+    </linearGradient>
+    <radialGradient id="ruby" cx="30%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FF3355"/><stop offset="100%" stop-color="#990022"/>
     </radialGradient>
-    <radialGradient id="uva" cx="35%" cy="30%" r="75%">
-      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1d9e5"/>
+    <radialGradient id="emerald" cx="30%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#2EE688"/><stop offset="100%" stop-color="#006622"/>
     </radialGradient>
-    <linearGradient id="vino" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a51b40"/><stop offset="1" stop-color="#650a26"/>
+    <radialGradient id="pearl" cx="30%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#D0D0D0"/>
+    </radialGradient>
+    <linearGradient id="red-q" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E62E3B"/><stop offset="100%" stop-color="#B81422"/>
+    </linearGradient>
+    <linearGradient id="blue-q" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A75FF"/><stop offset="100%" stop-color="#0047AB"/>
+    </linearGradient>
+    <linearGradient id="brown-m" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#B86E42"/><stop offset="100%" stop-color="#844722"/>
     </linearGradient>
   </defs>
 
-  <circle cx="100" cy="100" r="92" fill="url(#fondo)"/>
-  <circle cx="100" cy="100" r="86" fill="none" stroke="#e9d6a9" stroke-width=".9" opacity=".85"/>
-
-  <rect x="52" y="46" width="20" height="44" fill="#fff"/>
-  <path d="M100 34 L156 88 H147 V152 H53 V88 H44 Z" fill="#fff"/>
-
-  <g transform="translate(-12 6) rotate(40 98 105)">
-    <g fill="url(#uva)" stroke="#8b0a50" stroke-width="1.3">
-      <circle cx="84" cy="88" r="7"/><circle cx="98" cy="88" r="7"/><circle cx="112" cy="88" r="7"/>
-      <circle cx="77" cy="101" r="7"/><circle cx="91" cy="101" r="7"/><circle cx="105" cy="101" r="7"/><circle cx="119" cy="101" r="7"/>
-      <circle cx="84" cy="114" r="7"/><circle cx="98" cy="114" r="7"/><circle cx="112" cy="114" r="7"/>
-      <circle cx="91" cy="127" r="7"/><circle cx="105" cy="127" r="7"/><circle cx="98" cy="139" r="7"/>
-    </g>
-    <path d="M95.5 84 L100.5 84 C100.5 78 102 73 104 69 L99.5 67.5 C98 72 96 77 95.5 84 Z" fill="#8b0a50"/>
-    <g fill="none" stroke="#8b0a50" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M101 70 C104 56 118 54 126 60 C128 70 118 76 109 72 C106 71 103 71 101 70 Z" fill="#fff" stroke-width="1.3"/>
-      <path d="M103 69 C110 66 118 63 124 61.5" stroke-width=".8"/>
-      <path d="M111 65.5 L113 59.5 M116 63.5 L121 68" stroke-width=".7"/>
-      <path d="M126 60 C134 62 138 70 133 76 C130 80 125 78 126 74" stroke-width="1.2"/>
-    </g>
+  <g fill="url(#gold)" stroke="#7A5C00" stroke-width="3">
+    <path d="M 120 180 C 40 180 10 260 30 340 C 45 400 80 430 110 410 C 90 380 90 330 115 300 C 130 280 110 220 120 180 Z"/>
+    <path d="M 60 220 C 10 240 -10 300 15 380 C 30 430 70 470 100 450 C 70 420 55 370 70 330 C 85 290 50 250 60 220 Z"/>
+    <path d="M 30 340 C -10 360 -20 440 20 510 C 50 560 100 580 130 550 C 100 520 80 470 95 430 C 105 400 50 400 30 340 Z"/>
+    <path d="M 50 450 C 10 490 20 570 70 630 C 110 680 170 690 210 660 C 170 640 130 590 140 540 C 145 515 90 500 50 450 Z"/>
+    <path d="M 480 180 C 560 180 590 260 570 340 C 555 400 520 430 490 410 C 510 380 510 330 485 300 C 470 280 490 220 480 180 Z"/>
+    <path d="M 540 220 C 590 240 610 300 585 380 C 570 430 530 470 500 450 C 530 420 545 370 530 330 C 515 290 550 250 540 220 Z"/>
+    <path d="M 570 340 C 610 360 620 440 580 510 C 550 560 500 580 470 550 C 500 520 520 470 505 430 C 495 400 550 400 570 340 Z"/>
+    <path d="M 550 450 C 590 490 580 570 530 630 C 490 680 430 690 390 660 C 430 640 470 590 460 540 C 455 515 510 500 550 450 Z"/>
   </g>
 
-  <path d="M123 112 H157 C158 134 150 144 140 144 C130 144 122 134 123 112 Z" fill="url(#vino)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M127.5 117 C127.5 126 130 133 134 137.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
-  <rect x="138.8" y="144" width="2.4" height="21" fill="#fff"/>
-  <ellipse cx="140" cy="166" rx="13" ry="2.6" fill="#fff"/>
+  <g transform="translate(145, 40)">
+    <rect x="30" y="80" width="240" height="40" rx="6" fill="url(#gold)" stroke="#7A5C00" stroke-width="3"/>
+    <circle cx="70" cy="100" r="8" fill="url(#emerald)" stroke="#333" stroke-width="1.5"/>
+    <ellipse cx="150" cy="100" rx="12" ry="8" fill="url(#ruby)" stroke="#333" stroke-width="1.5"/>
+    <circle cx="230" cy="100" r="8" fill="url(#emerald)" stroke="#333" stroke-width="1.5"/>
+    <circle cx="110" cy="100" r="5" fill="url(#ruby)" stroke="#333" stroke-width="1"/>
+    <circle cx="190" cy="100" r="5" fill="url(#ruby)" stroke="#333" stroke-width="1"/>
+    <path d="M 30 80 Q 50 20 90 80 Q 120 15 150 80 Q 180 15 210 80 Q 250 20 270 80 Z" fill="url(#gold-light)" stroke="#7A5C00" stroke-width="3"/>
+    <circle cx="30" cy="75" r="10" fill="url(#pearl)" stroke="#7A5C00" stroke-width="2.5"/>
+    <circle cx="90" cy="35" r="12" fill="url(#pearl)" stroke="#7A5C00" stroke-width="2.5"/>
+    <circle cx="150" cy="20" r="14" fill="url(#pearl)" stroke="#7A5C00" stroke-width="2.5"/>
+    <circle cx="210" cy="35" r="12" fill="url(#pearl)" stroke="#7A5C00" stroke-width="2.5"/>
+    <circle cx="270" cy="75" r="10" fill="url(#pearl)" stroke="#7A5C00" stroke-width="2.5"/>
+  </g>
+
+  <g transform="translate(100, 160)">
+    <path d="M 0 0 H 400 V 300 C 400 430 250 490 200 510 C 150 490 0 430 0 300 Z" fill="#222" stroke="#111" stroke-width="4"/>
+    <clipPath id="sc">
+      <path d="M 0 0 H 400 V 300 C 400 430 250 490 200 510 C 150 490 0 430 0 300 Z"/>
+    </clipPath>
+    <g clip-path="url(#sc)">
+      <rect x="0" y="0" width="200" height="255" fill="url(#red-q)"/>
+      <rect x="200" y="0" width="200" height="255" fill="#EAEAEA"/>
+      <rect x="0" y="255" width="200" height="255" fill="#FFFFFF"/>
+      <path d="M 0 380 Q 80 340 200 370 V 510 H 0 Z" fill="url(#brown-m)"/>
+      <rect x="200" y="255" width="200" height="255" fill="url(#blue-q)"/>
+
+      <g transform="translate(160, 220)">
+        <path d="M 0 0 H 80 V 70 C 80 120 40 140 40 140 C 40 140 0 120 0 70 Z" fill="url(#blue-q)" stroke="#FFD700" stroke-width="4"/>
+        <circle cx="40" cy="40" r="10" fill="#FFFFFF"/>
+        <circle cx="20" cy="25" r="7" fill="#FFFFFF"/>
+        <circle cx="60" cy="25" r="7" fill="#FFFFFF"/>
+        <circle cx="20" cy="75" r="7" fill="#FFFFFF"/>
+        <circle cx="60" cy="75" r="7" fill="#FFFFFF"/>
+      </g>
+
+      <path d="M 70 180 C 50 160 50 90 90 70 M 130 180 C 150 160 150 90 110 70" fill="none" stroke="#2D6A2F" stroke-width="12" stroke-linecap="round"/>
+      <g fill="#439A46">
+        <ellipse cx="65" cy="150" rx="10" ry="5" transform="rotate(-30 65 150)"/>
+        <ellipse cx="60" cy="120" rx="10" ry="5" transform="rotate(-45 60 120)"/>
+        <ellipse cx="70" cy="90" rx="10" ry="5" transform="rotate(-60 70 90)"/>
+        <ellipse cx="135" cy="150" rx="10" ry="5" transform="rotate(30 135 150)"/>
+        <ellipse cx="140" cy="120" rx="10" ry="5" transform="rotate(45 140 120)"/>
+        <ellipse cx="130" cy="90" rx="10" ry="5" transform="rotate(60 130 90)"/>
+      </g>
+
+      <g transform="translate(100, 115)">
+        <rect x="-22" y="-15" width="44" height="45" fill="#F8F8F8" stroke="#333" stroke-width="3"/>
+        <path d="M -7 30 V 10 C -7 5 7 5 7 10 V 30 Z" fill="#B22222"/>
+        <rect x="-14" y="-3" width="8" height="10" rx="4" fill="#333"/>
+        <rect x="6" y="-3" width="8" height="10" rx="4" fill="#333"/>
+        <rect x="-24" y="-27" width="12" height="14" fill="#F8F8F8" stroke="#333" stroke-width="2.5"/>
+        <rect x="-6" y="-27" width="12" height="14" fill="#F8F8F8" stroke="#333" stroke-width="2.5"/>
+        <rect x="12" y="-27" width="12" height="14" fill="#F8F8F8" stroke="#333" stroke-width="2.5"/>
+      </g>
+
+      <g transform="translate(300, 75) scale(0.65)">
+        <path d="M 0 0 C -30 -20 -60 0 -70 20 C -50 30 -30 20 -10 30 C -20 50 -40 70 -60 90 C -20 80 0 50 10 20 C 30 50 50 80 90 90 C 70 70 50 50 40 30 C 60 20 80 30 100 20 C 90 0 60 -20 30 0 C 15 -10 -15 -10 0 0 Z" fill="#1A1A1A"/>
+        <circle cx="15" cy="-8" r="5" fill="#FFD700"/>
+      </g>
+      <g transform="translate(300, 175) scale(0.65)">
+        <path d="M 0 0 C -30 -20 -60 0 -70 20 C -50 30 -30 20 -10 30 C -20 50 -40 70 -60 90 C -20 80 0 50 10 20 C 30 50 50 80 90 90 C 70 70 50 50 40 30 C 60 20 80 30 100 20 C 90 0 60 -20 30 0 C 15 -10 -15 -10 0 0 Z" fill="#1A1A1A"/>
+        <circle cx="15" cy="-8" r="5" fill="#FFD700"/>
+      </g>
+
+      <g transform="translate(100, 310) scale(1.3)">
+        <path d="M 0 25 C -15 15 -15 -5 0 -20 C 15 -5 15 15 0 25 Z M -3 10 C -12 12 -18 3 -12 -5 C -8 0 -5 5 -3 10 Z M 3 10 C 12 12 18 3 12 -5 C 8 0 5 5 3 10 Z M -3 20 H 3 V 32 H -3 Z" fill="#0055FF" stroke="#002288" stroke-width="1.5"/>
+      </g>
+
+      <g transform="translate(250, 310)">
+        <path d="M 50 130 C 40 100 30 70 45 45 C 55 30 75 35 70 55 C 85 45 105 50 100 75 C 95 90 85 100 80 120 C 110 100 130 120 120 140 C 105 160 70 170 60 150 C 50 160 30 165 20 145 C 10 125 35 120 50 130 Z" fill="url(#gold)" stroke="#805500" stroke-width="3"/>
+        <path d="M 120 135 C 140 130 155 110 150 90" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="65,30 72,15 80,25 88,15 95,30" fill="#FFD700" stroke="#805500" stroke-width="2"/>
+        <path d="M 45 48 L 38 52" stroke="#E60000" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <path d="M 0 0 H 400 V 300 C 400 430 250 490 200 510 C 150 490 0 430 0 300 Z" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
+  </g>
 </svg>
