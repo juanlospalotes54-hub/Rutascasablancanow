@@ -1,0 +1,12 @@
+[33m< 00bfd98[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Respaldo antes de implementar paneles de usuarios
+[33m> 55bbfa3[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Initial commit: sitio web de turismo del valle
+[33m> 495697a[m Resolver conflicto de package-lock
+[33m> f5e7669[m Primera version de Rutas Vivas Casablanca
+[33m> a5a50f8[m Simplify build steps in GitHub Actions workflow
+[33m> bb1bd98[m Update GitHub Actions workflow for Node.js setup
+[33m> e3944f7[m Update Node.js version and add file search steps
+[33m> be39a79[m Finalizar merge y agregar workflow CI
+[33m> 19c2c26[m Ejecutar workflow CI
+[33m> 7151556[m Add CI workflow for Node.js application
+[33m> be868ef[m Fix SSR window is not defined
+[33m> 263b377[m Primer commit Rutas Casa Blanca
